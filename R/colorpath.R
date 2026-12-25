@@ -1,65 +1,96 @@
-#' geom_colorpath
-#' @description lines with alternating color "just for the effect".
+#' Paths with alternating colors
+#'
+#' @description Draws a path in a repeating sequence of colors, "just for the
+#'   effect". Like [ggplot2::geom_path()], observations are connected in the
+#'   order in which they appear in the data.
+#' @details The path is cut into `n_seg` stretches of equal length. Length is
+#'   measured relative to the ranges of the x and y scales, so that stretches
+#'   look similar even if x and y have very different units. Each stretch
+#'   is drawn as one continuous line. If a color changes exactly at a sharp
+#'   corner, `lineend = "round"` closes the notch between the two colors.
+#'
+#'   Colors are set with `cols`; a `colour` aesthetic is ignored.
 #' @name colorpath
-#' @seealso Stackoverflow thread https://stackoverflow.com/a/70759994/7941188
-#'   Thanks to user Henrik for help to create segments
+#' @seealso The idea came from this Stack Overflow thread:
+#'   <https://stackoverflow.com/a/70759994/7941188>, with thanks to user Henrik.
+#' @inheritParams ggplot2::layer
+#' @inheritParams ggplot2::geom_path
+#' @param n_seg Number of colored stretches along each path.
+#' @param cols Vector of colors, recycled along the path.
+#' @return `geom_colorpath()` returns a ggplot2 layer that can be added to a
+#'   plot. `StatColorPath` is the underlying ggproto object.
 #' @examples
-#' air_df <- data.frame(x = 1: length(AirPassengers), y = c(AirPassengers))
+#' air_df <- data.frame(x = seq_along(AirPassengers), y = c(AirPassengers))
 #'
 #' ggplot(air_df, aes(x, y)) +
 #'   geom_colorpath(cols = c("red", "blue", "green"))
 #'
-#' dat <- data.frame(x = seq(2,10, 2), y = seq(4,20, 4))
+#' # points are connected in the order of the data
+#' square <- data.frame(x = c(0, 1, 1, 0, 0), y = c(0, 0, 1, 1, 0))
 #'
-#' p1 <- ggplot(dat, aes(x = x, y = y)) +
-#'   geom_colorpath()
-#' p2 <- ggplot(dat, aes(x, y)) +
-#'   geom_colorpath(cols = c("red", "blue"))
-#'
-#' p3 <- ggplot(dat, aes(x, y)) +
-#'   geom_colorpath(cols = c("red", "blue", "green"))
-#'
-#' p4 <- ggplot(dat, aes(x, y)) +
-#'   geom_colorpath(cols = c("red", "blue", "green", "white"))
-#'
-#' patchwork::wrap_plots(mget(ls(pattern = "p[1-9]")))
-#'
-#' @export
-
-StatColorPath <- ggproto("StatColorPath", Stat,
-  compute_group = function(data, scales, params,
-                           n_seg = 20, n = 100, cols = c("black", "white")) {
-    # interpolate
-    d <- approx(data$x, data$y, n = n)
-    # create start and end points for segments
-    d2 <- data.frame(
-      x = head(d$x, -1), xend = d$x[-1],
-      y = head(d$y, -1), yend = d$y[-1]
-    )
-    # create vector of segment colors
-    d2$color <- rep(cols, each = ceiling((n - 1) / n_seg), length.out = n - 1)
-    d2
-  },
-  required_aes = c("x", "y")
-)
+#' ggplot(square, aes(x, y)) +
+#'   geom_colorpath(cols = c("darkred", "orange"), n_seg = 30, linewidth = 2)
+NULL
 
 #' @rdname colorpath
-#' @import ggplot2
-#' @inheritParams ggplot2::layer
-#' @inheritParams ggplot2::geom_segment
-#' @param n_seg number of segments along line, according to taste
-#' @param n number of points at which interpolation takes place
-#'   increase if line takes sharp turns
-#' @param cols vector of alternating colors
+#' @format NULL
+#' @usage NULL
 #' @export
-geom_colorpath <- function(mapping = NULL, data = NULL, geom = "segment",
-                       position = "identity", na.rm = FALSE, show.legend = NA,
-                       inherit.aes = TRUE, cols = c("black", "white"),
-                       n_seg = 20, n = 100, ...) {
+StatColorPath <- ggproto("StatColorPath", Stat,
+  required_aes = c("x", "y"),
+  compute_group = function(data, scales, n_seg = 20,
+                           cols = c("black", "white")) {
+    # measure length relative to the scale ranges, not in raw data units
+    step <- sqrt(
+      (diff(data$x) / scale_span(scales$x))^2 +
+        (diff(data$y) / scale_span(scales$y))^2
+    )
+    # repeated points add no length and would break the interpolation
+    keep <- c(TRUE, step > 0)
+    x <- data$x[keep]
+    y <- data$y[keep]
+    if (length(x) < 2) {
+      return(NULL)
+    }
+    pos <- c(0, cumsum(step[step > 0]))
+    breaks <- seq(0, pos[length(pos)], length.out = n_seg + 1)
+    cols <- rep_len(cols, n_seg)
+
+    stretches <- lapply(seq_len(n_seg), function(i) {
+      from <- breaks[i]
+      to <- breaks[i + 1]
+      # keep the original points, so that corners are never cut
+      at <- c(from, pos[pos > from & pos < to], to)
+      data.frame(
+        x = stats::approx(pos, x, xout = at, rule = 2)$y,
+        y = stats::approx(pos, y, xout = at, rule = 2)$y,
+        colour = cols[i],
+        # unique within the panel: original groups are whole numbers
+        group = data$group[1] + (i - 1) / n_seg
+      )
+    })
+    do.call(rbind, stretches)
+  }
+)
+
+# width of a position scale; 1 if there is no extent (e.g. a horizontal line)
+scale_span <- function(scale) {
+  span <- diff(range(as.numeric(scale$dimension())))
+  if (is.finite(span) && span > 0) span else 1
+}
+
+#' @rdname colorpath
+#' @export
+geom_colorpath <- function(mapping = NULL, data = NULL, geom = "path",
+                           position = "identity", ..., cols = c("black", "white"),
+                           n_seg = 20, na.rm = FALSE, show.legend = NA,
+                           inherit.aes = TRUE) {
+  if (!is.numeric(n_seg) || length(n_seg) != 1 || is.na(n_seg) || n_seg < 1) {
+    stop("`n_seg` must be a single number of at least 1.", call. = FALSE)
+  }
   layer(
     stat = StatColorPath, data = data, mapping = mapping, geom = geom,
     position = position, show.legend = show.legend, inherit.aes = inherit.aes,
-    params = list(na.rm = na.rm, cols = cols, n = n, n_seg = n_seg,...)
+    params = list(na.rm = na.rm, cols = cols, n_seg = round(n_seg), ...)
   )
 }
-
