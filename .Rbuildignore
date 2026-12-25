@@ -1,4 +1,6 @@
 ^ggtrail\.Rproj$
 ^\.Rproj\.user$
 ^README\.Rmd$
-^data-raw$
+^\.Rhistory$
+^LICENSE\.md$
+^cran-comments\.md$

@@ -4,19 +4,17 @@
 # ggtrail
 
 <!-- badges: start -->
+
 <!-- badges: end -->
 
-Little disclaimer: This is an unsupported package and you will use it at
-your own risk.
+Additional line and segment geoms for
+[ggplot2](https://ggplot2.tidyverse.org).
 
 ## Features
 
 - **geom_roundseg**: Make round segments that start and end where they
   should.
 - **geom_colorpath**: Lines with alternating colors.
-- **scale_aes_craftfermenter**: Extended brewer scales for binned scales
-  (for color and fill aesthetic).
-- **long guide ticks** for color scales (doesn’t really work yet)
 
 ## Installation
 
@@ -30,7 +28,7 @@ devtools::install_github("tjebo/ggtrail")
 
 ### Examples
 
-#### geom_roungseg
+#### geom_roundseg
 
 Make round segments that start and end where they should. Big shoutout
 to [Allan Cameron](https://github.com/AllanCameron) who created this
@@ -53,7 +51,7 @@ ggplot(df_hor, aes(x, y)) +
   scale_linewidth_identity()
 ```
 
-<img src="man/figures/README-unnamed-chunk-2-1.png" width="100%" />
+<img src="man/figures/README-unnamed-chunk-2-1.png" alt="" width="100%" />
 
 ``` r
 
@@ -75,7 +73,7 @@ ggplot(rota) +
   cowplot::theme_minimal_vgrid()
 ```
 
-<img src="man/figures/README-unnamed-chunk-2-2.png" width="100%" />
+<img src="man/figures/README-unnamed-chunk-2-2.png" alt="" width="100%" />
 
 #### geom_colorpath
 
@@ -106,7 +104,7 @@ p4 <- ggplot(dat, aes(x, y)) +
 wrap_plots(mget(ls(pattern = "p[1-9]")))
 ```
 
-<img src="man/figures/README-geom_colorpath-1.png" width="100%" />
+<img src="man/figures/README-geom_colorpath-1.png" alt="" width="100%" />
 
 ``` r
 
@@ -123,68 +121,9 @@ a2 <- ggplot(air_df, aes(x, y)) +
 a1 / a2
 ```
 
-<img src="man/figures/README-geom_colorpath-2.png" width="100%" />
+<img src="man/figures/README-geom_colorpath-2.png" alt="" width="100%" />
 
-#### An extended brewer scale for binned scales
+## License
 
-``` r
-ggplot(mtcars, aes(mpg, disp, fill = hp)) +
-  geom_point(shape = 21) +
-  labs(title = "Craft brewer - an extended brewer scale") +
-  scale_fill_craftfermenter(
-    breaks = seq(0,520,40),
-    limits = c(0,520),
-    palette = "Spectral",
-    guide =  guide_colorsteps(even.steps = FALSE, # workaround for issues #4019/#4100
-                             barheight = 15) 
-  )
-#> Warning: 13 colours used, but Spectral has only 11 - New palette generated
-#> based on all colors of Spectral
-```
-
-<img src="man/figures/README-unnamed-chunk-3-1.png" width="100%" />
-
-#### Long ticks for color bars
-
-(Currently not working)
-
-    ggplot(iris, aes(Sepal.Length, y = Sepal.Width, fill = Petal.Length))+
-      geom_point(shape = 21) +
-      scale_fill_fermenter(breaks = c(1:3,5,7), palette = "Reds") +
-      guides(fill = guide_longticks(
-        ticks = TRUE,
-        even.steps = FALSE,
-        frame.colour = "black",
-        ticks.colour = "black")) +
-      theme(legend.position = "bottom")
-
-## About reproducible scripts, and using ggplot2
-
-This readme is not meant to dive into detail how to use `ggplot2`, an
-amazing package which allows for very creative data visualization in a
-fairly user-friendly manner. A good place to start learning about
-ggplot2 is <http://www.cookbook-r.com/Graphs/>
-
-First, the data needs to be prepared. I often find that especially
-rather inexperienced users hesitate to manipulate / shape their data
-before doing any visualization or analysis.
-
-However, there is really no need to fret. It is an often very important
-and necessary step. Actually, it can make your life much easier. And if
-you follow simple precautions, you can not cause much damage to your
-actual raw data.
-
-(**Those simple precautions are**: Do not use functions in your script
-or report which write a file on your disk. This may easily overwrite
-your raw data! E.g. `write.csv` and friends should be used only with
-utmost care.)
-
-Any wrong assignments where you may need to rerun your scripts can be
-annoying, but are in itself not detrimental (provided your scripts are
-sound).
-
-On this note, I recommend to always start in a fresh session and to make
-sure that your script does not rely on objects that have not been
-correctly created. This is another advantage of using rmarkdown:
-Knitting your script to a report makes you aware of inconsistencies in
-your script.
+GPL-3. `geom_roundseg()` is adapted from Allan Cameron’s Stack Overflow
+answer, which was published under CC BY-SA 4.0.
