@@ -84,22 +84,22 @@ ggplot(df_polar, aes(x = 0, y = ring, xend = value, yend = ring)) +
   theme_void()
 
 ## For example, this can be used to make nice looking rotas
-rota <- structure(list(day = structure(c(3L, 6L, 7L, 5L, 2L, 1L, 5L, 
-5L, 7L, 1L, 2L, 3L, 4L, 1L), levels = c("Sunday", "Saturday", "Friday", "Thursday", "Wednesday", "Tuesday", 
-"Monday"), class = "factor"), 
-    on = c(17.5, 7.5, 17.5, 6.5, NA, 11.5, 17.5, 21.3, 13.5, 
-    15.5, NA, 19, 7.5, 7.5), off = c(18.5, 18.75, 22.5, 7.5, 
-    NA, 14.75, 18.5, 22.75, 14.75, 19.75, NA, 19.75, 15.75, 
-    10.75)), class = "data.frame")
+rota <- data.frame(
+  person = paste("Person", 1:3),
+  shift = c("Early", "Late", "Night"),
+  start = c(6, 14, 22) + rep(c(0, 24, 48), each = 3)
+)
 
-ggplot(rota) +
-  geom_roundseg(aes(y = day, yend = day, x = on, xend = off),
-    color = "#377EB8", linewidth = 4, na.rm = T
+ggplot(rota, aes(x = start, xend = start + 8, y = person, yend = person)) +
+  geom_roundseg(aes(color = shift), linewidth = 6) +
+  scale_x_continuous(
+    breaks = seq(0, 84, 12),
+    labels = function(x) sprintf("%02d:00", x %% 24)
   ) +
-  scale_x_continuous(limits = c(min(rota$on), 24), expand = c(0, 0), breaks = seq(0, 24, 4)) +
-  labs(y = NULL, x = NULL) +
-  cowplot::theme_minimal_vgrid()
-
+  scale_y_discrete(limits = rev) +
+  scale_color_brewer(palette = "Set1") +
+  labs(x = NULL, y = NULL, color = NULL) +
+  theme_minimal()
 ```
 
 #### geom_colorpath
