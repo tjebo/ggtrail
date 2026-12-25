@@ -130,7 +130,9 @@ shorten_line <- function(x, y, by) {
   pos <- c(0, cumsum(step[step > 0]))
   total <- pos[length(pos)]
   by <- min(by, total / 2)
-  at <- c(by, pos[pos > by & pos < total - by], total - by)
+  # skip points that only differ from the new ends by rounding error
+  tol <- total * 1e-8
+  at <- c(by, pos[pos > by + tol & pos < total - by - tol], total - by)
   list(
     x = stats::approx(pos, x, xout = at, rule = 2)$y,
     y = stats::approx(pos, y, xout = at, rule = 2)$y

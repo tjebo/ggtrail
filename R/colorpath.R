@@ -55,12 +55,15 @@ StatColorPath <- ggproto("StatColorPath", Stat,
     pos <- c(0, cumsum(step[step > 0]))
     breaks <- seq(0, pos[length(pos)], length.out = n_seg + 1)
     cols <- rep_len(cols, n_seg)
+    # a point that only differs from a break by rounding error would add a
+    # tiny piece with a random direction, and the line end would be cut askew
+    tol <- pos[length(pos)] * 1e-8
 
     stretches <- lapply(seq_len(n_seg), function(i) {
       from <- breaks[i]
       to <- breaks[i + 1]
       # keep the original points, so that corners are never cut
-      at <- c(from, pos[pos > from & pos < to], to)
+      at <- c(from, pos[pos > from + tol & pos < to - tol], to)
       data.frame(
         x = stats::approx(pos, x, xout = at, rule = 2)$y,
         y = stats::approx(pos, y, xout = at, rule = 2)$y,

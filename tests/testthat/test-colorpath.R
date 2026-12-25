@@ -41,3 +41,10 @@ test_that("straight, repeated and single points work", {
 test_that("n_seg is validated", {
   expect_error(geom_colorpath(n_seg = 0), "n_seg")
 })
+
+test_that("breaks that coincide with data points do not add tiny pieces", {
+  df <- data.frame(x = seq(2, 10, 2), y = seq(4, 20, 4))
+  d <- layer_data(ggplot(df, aes(x, y)) + geom_colorpath(n_seg = 20))
+  steps <- unlist(lapply(split(d, d$group), function(g) diff(g$x)))
+  expect_gt(min(steps), 0.01)
+})
