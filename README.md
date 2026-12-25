@@ -55,6 +55,43 @@ ggplot(df_hor, aes(x, y)) +
 
 ``` r
 
+## Rising and falling segments also end at their values
+df_slope <- data.frame(
+  x = 0, xend = 1, y = c(1, 2, 3, 4), yend = c(4, 3, 2, 1),
+  direction = c("rising", "rising", "falling", "falling")
+)
+
+ggplot(df_slope, aes(x, y, xend = xend, yend = yend)) +
+  geom_roundseg(aes(color = direction), linewidth = 8, alpha = 0.6) +
+  geom_point() +
+  geom_point(aes(xend, yend)) +
+  theme(legend.position = "bottom")
+```
+
+<img src="man/figures/README-unnamed-chunk-2-2.png" alt="" width="100%" />
+
+``` r
+
+## It works in polar coordinates, too
+df_polar <- data.frame(
+  activity = c("Move", "Exercise", "Stand"),
+  ring = 3:1, value = c(0.85, 0.6, 0.7)
+)
+
+ggplot(df_polar, aes(x = 0, y = ring, xend = value, yend = ring)) +
+  geom_roundseg(aes(xend = 1), linewidth = 9, color = "grey90") +
+  geom_roundseg(aes(color = activity), linewidth = 9) +
+  scale_x_continuous(limits = c(0, 1), labels = NULL) +
+  scale_y_continuous(limits = c(-0.5, 3.5), breaks = NULL) +
+  coord_polar() +
+  labs(x = NULL, y = NULL, color = NULL) +
+  theme_void()
+```
+
+<img src="man/figures/README-unnamed-chunk-2-3.png" alt="" width="100%" />
+
+``` r
+
 ## For example, this can be used to make nice looking rotas
 rota <- structure(list(day = structure(c(3L, 6L, 7L, 5L, 2L, 1L, 5L, 
 5L, 7L, 1L, 2L, 3L, 4L, 1L), levels = c("Sunday", "Saturday", "Friday", "Thursday", "Wednesday", "Tuesday", 
@@ -73,7 +110,7 @@ ggplot(rota) +
   cowplot::theme_minimal_vgrid()
 ```
 
-<img src="man/figures/README-unnamed-chunk-2-2.png" alt="" width="100%" />
+<img src="man/figures/README-unnamed-chunk-2-4.png" alt="" width="100%" />
 
 #### geom_colorpath
 
