@@ -5,6 +5,10 @@
 #' @details Segments are shortened by half their line width at both ends when
 #'   the plot is drawn. A segment that is shorter than its line width is drawn as
 #'   a dot at its midpoint, and will extend beyond the values.
+#'
+#'   For horizontal or vertical segments, `yend` or `xend` can be left out. This is
+#'   also the way to dodge them, because [ggplot2::position_dodge()] does not
+#'   move the end points.
 #' @name roundsegment
 #' @author Allan Cameron, with modifications by Tjebo Heeren
 #' @seealso The original code is from this Stack Overflow answer:
@@ -30,6 +34,9 @@ NULL
 GeomRoundseg <- ggproto("GeomRoundseg", GeomSegment,
   draw_panel = function(data, panel_params, coord, arrow = NULL,
                         arrow.fill = NULL, linejoin = "round", na.rm = FALSE) {
+    # as in geom_segment(), either xend or yend can be left out
+    if (is.null(data$xend)) data$xend <- data$x
+    if (is.null(data$yend)) data$yend <- data$y
     data <- remove_missing(
       data,
       na.rm = na.rm,

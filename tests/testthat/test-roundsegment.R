@@ -41,3 +41,16 @@ test_that("missing values are removed with a warning", {
   expect_warning(draw(p + geom_roundseg()), "Removed 1 row")
   expect_no_warning(draw(p + geom_roundseg(na.rm = TRUE)))
 })
+
+test_that("xend or yend can be left out", {
+  # yend is only optional in newer versions of ggplot2
+  skip_if_not("xend|yend" %in% GeomSegment$required_aes)
+  df <- data.frame(x = 1:2, y = 1:2, end = 3)
+  same <- function(short, full) {
+    expect_equal(layer_grob(short)[[1]][c("x", "y", "id")],
+                 layer_grob(full)[[1]][c("x", "y", "id")])
+  }
+  p <- ggplot(df, aes(x, y))
+  same(p + geom_roundseg(aes(xend = end)), p + geom_roundseg(aes(xend = end, yend = y)))
+  same(p + geom_roundseg(aes(yend = end)), p + geom_roundseg(aes(xend = x, yend = end)))
+})

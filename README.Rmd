@@ -54,6 +54,25 @@ ggplot(df_hor, aes(x, y)) +
   ) +
   scale_linewidth_identity()
 
+## For example, this can be used to make nice looking rotas
+days <- c("Monday", "Tuesday", "Wednesday", "Thursday", "Friday")
+rota <- expand.grid(
+  person = paste("Person", 1:3),
+  day = factor(days, levels = rev(days))
+)
+rota$start <- c(8, 11, 13, 11, 13, 8, 13, 8, 11, 8, 11, 13, 11, 13, 8)
+
+ggplot(rota, aes(x = start, xend = start + 8, y = day, color = person)) +
+  geom_roundseg(
+    linewidth = 4,
+    position = position_dodge(width = 0.7, orientation = "y", reverse = TRUE)
+  ) +
+  scale_x_continuous(breaks = seq(8, 20, 4), labels = function(x) paste0(x, ":00")) +
+  scale_color_brewer(palette = "Set1") +
+  labs(x = NULL, y = NULL, color = NULL) +
+  theme_minimal() +
+  theme(panel.grid.major.y = element_blank())
+
 ## Rising and falling segments also end at their values
 df_slope <- data.frame(
   x = 0, xend = 1, y = c(1, 2, 3, 4), yend = c(4, 3, 2, 1),
@@ -82,24 +101,6 @@ ggplot(df_polar, aes(x = 0, y = ring, xend = value, yend = ring)) +
   coord_polar() +
   labs(x = NULL, y = NULL, color = NULL) +
   theme_void()
-
-## For example, this can be used to make nice looking rotas
-rota <- data.frame(
-  person = paste("Person", 1:3),
-  shift = c("Early", "Late", "Night"),
-  start = c(6, 14, 22) + rep(c(0, 24, 48), each = 3)
-)
-
-ggplot(rota, aes(x = start, xend = start + 8, y = person, yend = person)) +
-  geom_roundseg(aes(color = shift), linewidth = 6) +
-  scale_x_continuous(
-    breaks = seq(0, 84, 12),
-    labels = function(x) sprintf("%02d:00", x %% 24)
-  ) +
-  scale_y_discrete(limits = rev) +
-  scale_color_brewer(palette = "Set1") +
-  labs(x = NULL, y = NULL, color = NULL) +
-  theme_minimal()
 ```
 
 #### geom_colorpath

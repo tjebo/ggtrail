@@ -130,6 +130,10 @@ the round ends do not extend beyond the actual values.
 Segments are shortened by half their line width at both ends when
 the plot is drawn. A segment that is shorter than its line width is drawn as
 a dot at its midpoint, and will extend beyond the values.
+
+For horizontal or vertical segments, \code{yend} or \code{xend} can be left out. This is
+also the way to dodge them, because \code{\link[ggplot2:position_dodge]{ggplot2::position_dodge()}} does not
+move the end points.
 }
 \examples{
 df <- data.frame(x = 0, xend = 1, y = 1:3, yend = c(1, 3, 2))
