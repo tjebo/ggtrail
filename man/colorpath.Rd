@@ -136,13 +136,13 @@ Colors are set with \code{cols}; a \code{colour} aesthetic is ignored.
 air_df <- data.frame(x = seq_along(AirPassengers), y = c(AirPassengers))
 
 ggplot(air_df, aes(x, y)) +
-  geom_colorpath(cols = c("red", "blue", "green"))
+  geom_colorpath(cols = c("#E41A1C", "#377EB8", "#4DAF4A"))
 
 # points are connected in the order of the data
 square <- data.frame(x = c(0, 1, 1, 0, 0), y = c(0, 0, 1, 1, 0))
 
 ggplot(square, aes(x, y)) +
-  geom_colorpath(cols = c("darkred", "orange"), n_seg = 30, linewidth = 2)
+  geom_colorpath(cols = c("#377EB8", "#FF7F00"), n_seg = 30, linewidth = 2)
 }
 \seealso{
 The idea came from this Stack Overflow thread:

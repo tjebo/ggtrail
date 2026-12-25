@@ -3,7 +3,7 @@ Title: Additional Line and Segment Geoms for 'ggplot2'
 Version: 0.1.0
 Authors@R: c(
     person("Tjebo", "Heeren", role = c("aut", "cre"),
-           email = "tjebn@web.de"),
+           email = "tjebo@gmx.de"),
     person("Allan", "Cameron", role = "aut",
            comment = "Original author of geom_roundseg()"))
 Description: Additional line geometries for 'ggplot2'. Draw segments with

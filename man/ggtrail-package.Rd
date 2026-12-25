@@ -17,11 +17,11 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Tjebo Heeren \email{tjebn@web.de}
+\strong{Maintainer}: Tjebo Heeren \email{tjebo@gmx.de}
 
 Authors:
 \itemize{
-  \item Tjebo Heeren \email{tjebn@web.de}
+  \item Tjebo Heeren \email{tjebo@gmx.de}
   \item Allan Cameron (Original author of geom_roundseg())
 }
 
